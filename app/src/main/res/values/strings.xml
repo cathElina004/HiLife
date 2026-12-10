@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">HiLife</string>
+    <string name="hilife_dashboard">HiLife Dashboard</string>
+    <string name="water_default">Water: 0 / 2000 ml</string>
+    <string name="exercise_default">Exercise: 0 / 30 mins</string>
+    <string name="wellness_default">Wellness Progress: 0%%</string>
+    <string name="water_tracker">Water Tracker</string>
+    <string name="exercise_tracker">Exercise Tracker</string>
+    <string name="progress_overview">Progress Overview</string>
+    <string name="reminders">Reminders</string>
+</resources>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/hilife_light_lavender"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="@string/hilife_dashboard"
+            android:textColor="@color/hilife_deep_purple"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvWaterSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@color/hilife_white"
+            android:backgroundTint="@color/hilife_lavender"
+            android:padding="12dp"
+            android:text="@string/water_default"
+            android:textColor="@color/hilife_deep_purple"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/tvExerciseSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@color/hilife_white"
+            android:backgroundTint="@color/hilife_lavender"
+            android:padding="12dp"
+            android:text="@string/exercise_default"
+            android:textColor="@color/hilife_deep_purple"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/tvWellnessSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:background="@color/hilife_white"
+            android:backgroundTint="@color/hilife_lavender"
+            android:padding="12dp"
+            android:text="@string/wellness_default"
+            android:textColor="@color/hilife_deep_purple"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/btnWaterTracker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:text="@string/water_tracker"
+            android:textColor="@color/black"
+            app:backgroundTint="@color/hilife_soft_purple" />
+
+        <Button
+            android:id="@+id/btnExerciseTracker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:text="@string/exercise_tracker"
+            android:textColor="@color/black"
+            app:backgroundTint="@color/hilife_soft_purple" />
+
+        <Button
+            android:id="@+id/btnProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:text="@string/progress_overview"
+            android:textColor="@color/black"
+            app:backgroundTint="@color/hilife_soft_purple" />
+
+        <Button
+            android:id="@+id/btnReminders"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/reminders"
+            android:textColor="@color/black"
+            app:backgroundTint="@color/hilife_soft_purple" />
+    </LinearLayout>
+</ScrollView>

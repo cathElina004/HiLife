@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="hilife_primary_purple">#7C3AED</color>
+    <color name="hilife_soft_purple">#A78BFA</color>
+    <color name="hilife_lavender">#E9D5FF</color>
+    <color name="hilife_light_lavender">#F5F0FF</color>
+    <color name="hilife_white">#FFFFFF</color>
+    <color name="hilife_deep_purple">#2E1065</color>
+    </resources>
