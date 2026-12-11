@@ -1,5 +1,6 @@
 package com.example.hilife
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
@@ -30,7 +31,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.btnExerciseTracker).setOnClickListener {
-            showSectionToast("Exercise Tracker")
+            val intent = Intent(this, ExerciseActivity::class.java)
+            startActivity(intent)
         }
 
         findViewById<Button>(R.id.btnProgress).setOnClickListener {
