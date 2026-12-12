@@ -31,6 +31,10 @@
             android:name=".ExerciseActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ProgressActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
