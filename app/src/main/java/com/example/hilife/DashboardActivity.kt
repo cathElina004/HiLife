@@ -40,7 +40,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.btnReminders).setOnClickListener {
-            showSectionToast("Reminders")
+            val intent = Intent(this, ReminderActivity::class.java)
+            startActivity(intent)
         }
     }
 
