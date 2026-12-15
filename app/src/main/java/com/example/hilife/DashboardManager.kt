@@ -45,27 +45,27 @@ class DashboardManager {
     }
 
     fun formatWaterText(summary: DashboardSummary): String {
-        return if (!summary.hasWaterRecord) {
-            "Water: No record"
+        return if (!summary.hasWaterRecord && summary.waterIntakeMl <= 0) {
+            "No Progress"
         } else {
-            "Water: ${summary.waterIntakeMl} / ${summary.waterGoalMl} ml"
+            "${summary.waterIntakeMl} ml"
         }
     }
 
     fun formatExerciseText(summary: DashboardSummary): String {
-        return if (!summary.hasExerciseRecord) {
-            "Exercise: No record"
+        return if (!summary.hasExerciseRecord && summary.exerciseMinutes <= 0) {
+            "No Progress"
         } else {
-            "Exercise: ${summary.exerciseMinutes} / ${summary.exerciseGoalMinutes} mins"
+            "${summary.exerciseMinutes} mins"
         }
     }
 
     fun formatWellnessText(summary: DashboardSummary): String {
-        val hasAnyRecord = summary.hasWaterRecord || summary.hasExerciseRecord || summary.hasHabitRecord
-        return if (!hasAnyRecord) {
-            "Wellness Progress: No record"
+        val score = summary.wellnessScorePercent()
+        return if (!summary.hasWaterRecord && !summary.hasExerciseRecord && !summary.hasHabitRecord && score <= 0) {
+            "No Progress"
         } else {
-            "Wellness Progress: ${summary.wellnessScorePercent()}%"
+            "$score%"
         }
     }
 }

@@ -2,12 +2,13 @@ package com.example.hilife
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
+import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
-class MainActivity : AppCompatActivity() {
+class DashboardActivity : AppCompatActivity() {
 
     private lateinit var dashboardManager: DashboardManager
 
@@ -26,23 +27,49 @@ class MainActivity : AppCompatActivity() {
         tvExerciseSummary.text = dashboardManager.formatExerciseText(summary)
         tvWellnessSummary.text = dashboardManager.formatWellnessText(summary)
 
-        findViewById<Button>(R.id.btnWaterTracker).setOnClickListener {
+        findViewById<ImageButton>(R.id.btnWaterTracker).setOnClickListener {
             showSectionToast("Water Tracker")
         }
 
-        findViewById<Button>(R.id.btnExerciseTracker).setOnClickListener {
+        findViewById<ImageButton>(R.id.btnExerciseTracker).setOnClickListener {
             val intent = Intent(this, ExerciseActivity::class.java)
             startActivity(intent)
         }
 
-        findViewById<Button>(R.id.btnProgress).setOnClickListener {
-            showSectionToast("Progress Overview")
+        findViewById<ImageButton>(R.id.btnProgress).setOnClickListener {
+            val intent = Intent(this, ProgressActivity::class.java)
+            startActivity(intent)
         }
 
-        findViewById<Button>(R.id.btnReminders).setOnClickListener {
+        findViewById<ImageButton>(R.id.btnReminders).setOnClickListener {
             val intent = Intent(this, ReminderActivity::class.java)
             startActivity(intent)
         }
+
+        findViewById<ImageButton>(R.id.btnNavHome).setOnClickListener {
+            showSectionToast("Home")
+        }
+
+        findViewById<ImageButton>(R.id.btnNavJournal).setOnClickListener {
+            showJournalOptionsDialog()
+        }
+
+        findViewById<ImageButton>(R.id.btnNavSettings).setOnClickListener {
+            showSectionToast("Setting")
+        }
+    }
+
+    private fun showJournalOptionsDialog() {
+        val options = arrayOf("New Journal (+)", "Already Saved")
+        AlertDialog.Builder(this)
+            .setTitle("My Journal")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> showSectionToast("New Journal (+)")
+                    1 -> showSectionToast("Already Saved Journals")
+                }
+            }
+            .show()
     }
 
     private fun showSectionToast(sectionName: String) {

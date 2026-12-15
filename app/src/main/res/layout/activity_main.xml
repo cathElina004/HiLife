@@ -1,95 +1,289 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/hilife_light_lavender"
-    android:padding="20dp">
+    android:background="@color/hilife_light_lavender">
+
+    <ScrollView
+        android:id="@+id/scrollDashboard"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toTopOf="@+id/bottomBarContainer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp"
+                android:text="@string/greeting_hi_alex"
+                android:textColor="@color/hilife_deep_purple"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <!-- Top 3 Metric Cards -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:baselineAligned="false"
+                android:gravity="top"
+                android:orientation="horizontal"
+                android:weightSum="3">
+
+                <!-- Card 1: Water -->
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="116dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_metric_card"
+                    android:padding="6dp">
+
+                    <ImageView
+                        android:id="@+id/ivWaterCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        android:layout_gravity="top|center_horizontal"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@string/water_default"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/waterprogress" />
+
+                    <TextView
+                        android:id="@+id/tvWaterSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="24dp"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:text="@string/no_progress"
+                        android:textAlignment="center"
+                        android:textColor="@color/hilife_deep_purple"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <!-- Card 2: Exercise -->
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="113dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_metric_card"
+                    android:padding="6dp">
+
+                    <ImageView
+                        android:id="@+id/ivExerciseCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        android:layout_gravity="top|center_horizontal"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@string/exercise_default"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/exerciseprogress" />
+
+                    <TextView
+                        android:id="@+id/tvExerciseSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="24dp"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:text="@string/no_progress"
+                        android:textAlignment="center"
+                        android:textColor="@color/hilife_deep_purple"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <!-- Card 3: Wellness Progress -->
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_metric_card"
+                    android:padding="6dp">
+
+                    <ImageView
+                        android:id="@+id/ivWellnessCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        android:layout_gravity="top|center_horizontal"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@string/wellness_default"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/wellnessprogress" />
+
+                    <TextView
+                        android:id="@+id/tvWellnessSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="24dp"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:text="@string/no_progress"
+                        android:textAlignment="center"
+                        android:textColor="@color/hilife_deep_purple"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/goalBarContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="24dp">
+
+                <ImageView
+                    android:id="@+id/ivGoalBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="135dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/hilife_dashboard"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/goalbar" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvQuickActionsTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="36dp"
+                android:layout_marginBottom="12dp"
+                android:text="@string/quick_actions_title"
+                android:textColor="@color/hilife_deep_purple"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="24dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <ImageButton
+                    android:id="@+id/btnWaterTracker"
+                    android:layout_width="0dp"
+                    android:layout_height="96dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="@string/water_tracker"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/watertracker" />
+
+                <ImageButton
+                    android:id="@+id/btnExerciseTracker"
+                    android:layout_width="0dp"
+                    android:layout_height="96dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="@string/exercise_tracker"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/exercisetracker" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="20dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <ImageButton
+                    android:id="@+id/btnProgress"
+                    android:layout_width="0dp"
+                    android:layout_height="96dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="@string/progress_overview"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/progressoverview" />
+
+                <ImageButton
+                    android:id="@+id/btnReminders"
+                    android:layout_width="0dp"
+                    android:layout_height="96dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="@string/reminders"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/reminders" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:id="@+id/bottomBarContainer"
+        android:layout_width="0dp"
+        android:layout_height="68dp"
+        android:background="@color/hilife_lavender"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:weightSum="3"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:text="@string/hilife_dashboard"
-            android:textColor="@color/hilife_deep_purple"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+        <ImageButton
+            android:id="@+id/btnNavHome"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/nav_home"
+            android:scaleType="fitCenter"
+            android:src="@drawable/homei" />
 
-        <TextView
-            android:id="@+id/tvWaterSummary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:background="@color/hilife_white"
-            android:backgroundTint="@color/hilife_lavender"
-            android:padding="12dp"
-            android:text="@string/water_default"
-            android:textColor="@color/hilife_deep_purple"
-            android:textSize="16sp" />
+        <ImageButton
+            android:id="@+id/btnNavJournal"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/nav_my_journal"
+            android:scaleType="fitCenter"
+            android:src="@drawable/myjournal" />
 
-        <TextView
-            android:id="@+id/tvExerciseSummary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:background="@color/hilife_white"
-            android:backgroundTint="@color/hilife_lavender"
-            android:padding="12dp"
-            android:text="@string/exercise_default"
-            android:textColor="@color/hilife_deep_purple"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/tvWellnessSummary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
-            android:background="@color/hilife_white"
-            android:backgroundTint="@color/hilife_lavender"
-            android:padding="12dp"
-            android:text="@string/wellness_default"
-            android:textColor="@color/hilife_deep_purple"
-            android:textSize="16sp" />
-
-        <Button
-            android:id="@+id/btnWaterTracker"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:text="@string/water_tracker"
-            android:textColor="@color/black"
-            app:backgroundTint="@color/hilife_soft_purple" />
-
-        <Button
-            android:id="@+id/btnExerciseTracker"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:text="@string/exercise_tracker"
-            android:textColor="@color/black"
-            app:backgroundTint="@color/hilife_soft_purple" />
-
-        <Button
-            android:id="@+id/btnProgress"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:text="@string/progress_overview"
-            android:textColor="@color/black"
-            app:backgroundTint="@color/hilife_soft_purple" />
-
-        <Button
-            android:id="@+id/btnReminders"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/reminders"
-            android:textColor="@color/black"
-            app:backgroundTint="@color/hilife_soft_purple" />
+        <ImageButton
+            android:id="@+id/btnNavSettings"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/nav_setting"
+            android:scaleType="fitCenter"
+            android:src="@drawable/settingi" />
     </LinearLayout>
-</ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

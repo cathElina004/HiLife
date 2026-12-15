@@ -8,4 +8,10 @@
     <string name="exercise_tracker">Exercise Tracker</string>
     <string name="progress_overview">Progress Overview</string>
     <string name="reminders">Reminders</string>
+    <string name="greeting_hi_alex">Hi, Alex</string>
+    <string name="quick_actions_title">Quick Actions</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_my_journal">My Journal</string>
+    <string name="nav_setting">Setting</string>
+    <string name="no_progress">No Progress</string>
 </resources>
