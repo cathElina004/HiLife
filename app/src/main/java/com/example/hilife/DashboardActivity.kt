@@ -11,6 +11,7 @@ class DashboardActivity : AppCompatActivity() {
 
     private lateinit var dashboardManager: DashboardManager
     private lateinit var journalManager: JournalManager
+    private lateinit var tvExerciseSummary: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,13 +21,15 @@ class DashboardActivity : AppCompatActivity() {
         journalManager = JournalManager(this)
 
         val tvWaterSummary = findViewById<TextView>(R.id.tvWaterSummary)
-        val tvExerciseSummary = findViewById<TextView>(R.id.tvExerciseSummary)
+        tvExerciseSummary = findViewById(R.id.tvExerciseSummary)
         val tvWellnessSummary = findViewById<TextView>(R.id.tvWellnessSummary)
 
         val summary = dashboardManager.getDailySummary()
         tvWaterSummary.text = dashboardManager.formatWaterText(summary)
         tvExerciseSummary.text = dashboardManager.formatExerciseText(summary)
         tvWellnessSummary.text = dashboardManager.formatWellnessText(summary)
+
+        refreshExerciseSummary()
 
         findViewById<ImageButton>(R.id.btnWaterTracker).setOnClickListener {
             showSectionToast("Water Tracker")
@@ -60,6 +63,19 @@ class DashboardActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.btnNavSettings).setOnClickListener {
             showSectionToast("Setting")
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshExerciseSummary()
+    }
+
+    private fun refreshExerciseSummary() {
+        val prefs = getSharedPreferences("hilife_prefs", MODE_PRIVATE)
+        val totalMinutes = prefs.getInt("exercise_total_minutes", 0)
+        val targetMinutes = prefs.getInt("exercise_target_minutes", 30)
+
+        tvExerciseSummary.text = ExerciseActivity.formatExerciseProgress(totalMinutes, targetMinutes)
     }
 
     private fun showSectionToast(sectionName: String) {

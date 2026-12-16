@@ -146,28 +146,72 @@
                 </FrameLayout>
             </LinearLayout>
 
-            <FrameLayout
-                android:id="@+id/goalBarContainer"
+            <!-- Daily Quote Card with Mascot -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardDailyQuote"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="24dp">
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="20dp"
+                app:cardBackgroundColor="#E9D5FF"
+                app:cardCornerRadius="28dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
 
-                <ImageView
-                    android:id="@+id/ivGoalBar"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="135dp"
-                    android:adjustViewBounds="true"
-                    android:contentDescription="@string/hilife_dashboard"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/goalbar" />
-            </FrameLayout>
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="12dp">
+
+                    <ImageView
+                        android:id="@+id/ivMascot"
+                        android:layout_width="76dp"
+                        android:layout_height="92dp"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@string/mascot_desc"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/hilife_character" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvDailyQuoteTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/daily_quote_label"
+                            android:textColor="@color/hilife_deep_purple"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvDailyQuote"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:maxLines="3"
+                            android:ellipsize="end"
+                            android:text="@string/daily_quote_default"
+                            android:textColor="@color/hilife_deep_purple"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/tvQuickActionsTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="36dp"
+                android:layout_marginTop="24dp"
                 android:layout_marginBottom="12dp"
                 android:text="@string/quick_actions_title"
                 android:textColor="@color/hilife_deep_purple"

@@ -25,4 +25,23 @@
     <string name="reminder_exercise_desc">Remember to stay active every day.</string>
     <string name="reminder_habit_title">Daily Habit Reminder</string>
     <string name="reminder_habit_desc">Build healthy habits consistently.</string>
+
+    <string name="duration_hours_label">Hours (0–23)</string>
+    <string name="duration_minutes_label">Minutes (0–59)</string>
+    <string name="add_exercise">Add Exercise</string>
+    <string name="update_exercise">Update Exercise</string>
+    <string name="exercise_deleted">Exercise deleted</string>
+    <string name="exercise_record_item">%1$s - %2$d minutes (%3$s)</string>
+
+    <string name="exercise_subtitle">Stay active, stay healthy!</string>
+    <string name="add_your_exercise">Add Your Exercise</string>
+    <string name="exercise_type_label">Exercise Type</string>
+    <string name="exercise_date_label">Exercise Date</string>
+    <string name="exercise_date_hint">YYYY-MM-DD</string>
+    <string name="exercise_records_title">Exercise Records</string>
+    <string name="edit_button">Edit</string>
+
+    <string name="daily_quote_label">Daily Quote</string>
+    <string name="daily_quote_default">Small steps every day build strong habits.</string>
+    <string name="mascot_desc">HiLife character mascot</string>
 </resources>
