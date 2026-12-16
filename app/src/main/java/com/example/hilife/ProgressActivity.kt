@@ -22,6 +22,9 @@ import androidx.core.graphics.toColorInt
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 private data class DailyTotals(
     val water: Map<LocalDate, Int>,
@@ -80,7 +83,6 @@ class ProgressActivity : AppCompatActivity() {
         pillExercise.setOnClickListener { selectMetric(METRIC_EXERCISE) }
         pillOverall.setOnClickListener { selectMetric(METRIC_OVERALL) }
 
-        loadProgress()
     }
 
     override fun onResume() {
@@ -89,26 +91,52 @@ class ProgressActivity : AppCompatActivity() {
             loadProgress()
         }
     }
-
     private fun loadProgress() {
-        render(ProgressState.Loading)
-        try {
-            val totals = loadTotals()
-            val state = calculator.buildState(LocalDate.now(), totals.water, totals.exercise)
-            render(state)
-        } catch (e: Exception) {
-            Log.e("ProgressActivity", "Failed to load progress", e)
-            render(ProgressState.Error("Could not load your progress. Please try again."))
+        lifecycleScope.launch {
+            render(ProgressState.Loading)
+
+            try {
+                exerciseManager.migrateLegacyDataOnce()
+
+                val totals = loadTotals()
+                val state = calculator.buildState(
+                    LocalDate.now(),
+                    totals.water,
+                    totals.exercise
+                )
+
+                render(state)
+
+            } catch (e: Exception) {
+                Log.e("ProgressActivity", "Failed to load progress", e)
+                render(
+                    ProgressState.Error(
+                        "Could not load your progress. Please try again."
+                    )
+                )
+            }
         }
     }
 
-    private fun loadTotals(): DailyTotals {
-        val exerciseTotals: Map<LocalDate, Int> = exerciseManager.getAllExercises()
-            .groupBy { LocalDate.parse(it.date) }
-            .mapValues { entry -> entry.value.sumOf { it.durationMinutes } }
+    private suspend fun loadTotals(): DailyTotals {
+
+        val exerciseRecords = exerciseManager
+            .getAllExercises()
+            .first()
+
+        val exerciseTotals: Map<LocalDate, Int> =
+            exerciseRecords
+                .groupBy { LocalDate.parse(it.date) }
+                .mapValues { entry ->
+                    entry.value.sumOf { it.durationMinutes }
+                }
 
         val waterTotals: Map<LocalDate, Int> = emptyMap()
-        return DailyTotals(water = waterTotals, exercise = exerciseTotals)
+
+        return DailyTotals(
+            water = waterTotals,
+            exercise = exerciseTotals
+        )
     }
 
     private fun render(state: ProgressState) {

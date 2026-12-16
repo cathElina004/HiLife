@@ -1,3 +1,4 @@
+
 package com.example.hilife
 
 import android.os.Bundle
@@ -10,6 +11,9 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import androidx.core.content.edit
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -31,6 +35,8 @@ class ExerciseActivity : AppCompatActivity() {
     private val exerciseTypes = listOf(
         "Walking", "Cycling", "Stretching"
     )
+
+    private var currentRecords = emptyList<ExerciseRecord>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,8 +65,7 @@ class ExerciseActivity : AppCompatActivity() {
             saveExercise()
         }
 
-        displayRecords()
-        updateExerciseProgressDisplay()
+        observeExercises()
     }
 
     private fun setupPickers() {
@@ -68,68 +73,121 @@ class ExerciseActivity : AppCompatActivity() {
         npHours.maxValue = 23
         npHours.value = 0
         npHours.wrapSelectorWheel = true
-        npHours.setFormatter { value -> String.format(Locale.getDefault(), "%02d", value) }
+        npHours.setFormatter { value ->
+            String.format(Locale.getDefault(), "%02d", value)
+        }
 
         npMinutes.minValue = 0
         npMinutes.maxValue = 59
         npMinutes.value = 30
         npMinutes.wrapSelectorWheel = true
-        npMinutes.setFormatter { value -> String.format(Locale.getDefault(), "%02d", value) }
+        npMinutes.setFormatter { value ->
+            String.format(Locale.getDefault(), "%02d", value)
+        }
     }
 
     private fun setTodayDate() {
-        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        val today = SimpleDateFormat(
+            "yyyy-MM-dd", Locale.US
+        ).format(Date())
+
         date.setText(today)
     }
 
+    // Observe Room database records
+    private fun observeExercises() {
+        lifecycleScope.launch {
+            try {
+                exerciseManager.migrateLegacyDataOnce()
+
+                exerciseManager.getAllExercises().collect { records ->
+                    currentRecords = records
+                    displayRecords(records)
+                    updateExerciseProgressDisplay(records)
+                }
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@ExerciseActivity,
+                    "Unable to load exercise records",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    // CREATE and UPDATE
     private fun saveExercise() {
         val selectedType = spinner.selectedItem.toString()
-        val totalMinutes = (npHours.value * 60) + npMinutes.value
+        val totalMinutes =
+            (npHours.value * 60) + npMinutes.value
         val selectedDate = date.text.toString().trim()
 
         if (totalMinutes <= 0) {
             Toast.makeText(
-                this, "Enter a valid duration",
+                this,
+                "Enter a valid duration",
                 Toast.LENGTH_SHORT
             ).show()
             return
         }
 
-        val success = if (editingId == null) {
-            exerciseManager.addExercise(
-                selectedType, totalMinutes, selectedDate
-            )
-        } else {
-            exerciseManager.updateExercise(
-                editingId!!, selectedType, totalMinutes, selectedDate
-            )
-        }
+        lifecycleScope.launch {
+            try {
+                val success = if (editingId == null) {
+                    exerciseManager.addExercise(
+                        selectedType,
+                        totalMinutes,
+                        selectedDate
+                    )
+                } else {
+                    exerciseManager.updateExercise(
+                        editingId!!,
+                        selectedType,
+                        totalMinutes,
+                        selectedDate
+                    )
+                }
 
-        if (success) {
-            val message = if (editingId == null) {
-                "Exercise added successfully"
-            } else {
-                "Exercise updated successfully"
+                if (success) {
+                    val message = if (editingId == null) {
+                        "Exercise added successfully"
+                    } else {
+                        "Exercise updated successfully"
+                    }
+
+                    Toast.makeText(
+                        this@ExerciseActivity,
+                        message,
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    clearForm()
+                } else {
+                    Toast.makeText(
+                        this@ExerciseActivity,
+                        "Please check your exercise details and date",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@ExerciseActivity,
+                    "Unable to save exercise",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
-
-            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-            clearForm()
-            displayRecords()
-            updateExerciseProgressDisplay()
-        } else {
-            Toast.makeText(
-                this,
-                "Please check your exercise details and date",
-                Toast.LENGTH_SHORT
-            ).show()
         }
     }
 
-    private fun displayRecords() {
+    // READ and display records
+    private fun displayRecords(records: List<ExerciseRecord>) {
         recordsLayout.removeAllViews()
 
-        for (record in exerciseManager.getAllExercises()) {
-            val (id, exerciseType, durationMinutes, recordDate) = record
+        for (record in records) {
+            val id = record.id
+            val exerciseType = record.exerciseType
+            val durationMinutes = record.durationMinutes
+            val recordDate = record.date
 
             val row = LinearLayout(this)
             row.orientation = LinearLayout.HORIZONTAL
@@ -153,13 +211,17 @@ class ExerciseActivity : AppCompatActivity() {
 
             val editButton = Button(this)
             editButton.text = getString(R.string.edit_button)
+
             editButton.setOnClickListener {
                 editingId = id
+
                 spinner.setSelection(
                     exerciseTypes.indexOf(exerciseType).coerceAtLeast(0)
                 )
+
                 npHours.value = (durationMinutes / 60).coerceIn(0, 23)
                 npMinutes.value = (durationMinutes % 60).coerceIn(0, 59)
+
                 date.setText(recordDate)
                 saveButton.text = getString(R.string.update_exercise)
             }
@@ -168,17 +230,31 @@ class ExerciseActivity : AppCompatActivity() {
 
             val deleteButton = Button(this)
             deleteButton.text = "Delete"
+
             deleteButton.setOnClickListener {
-                exerciseManager.deleteExercise(id)
-                if (editingId == id) {
-                    clearForm()
+                lifecycleScope.launch {
+                    try {
+                        val deleted = exerciseManager.deleteExercise(id)
+
+                        if (deleted) {
+                            if (editingId == id) {
+                                clearForm()
+                            }
+
+                            Toast.makeText(
+                                this@ExerciseActivity,
+                                getString(R.string.exercise_deleted),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    } catch (e: Exception) {
+                        Toast.makeText(
+                            this@ExerciseActivity,
+                            "Unable to delete exercise",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
-                displayRecords()
-                updateExerciseProgressDisplay()
-                Toast.makeText(
-                    this, getString(R.string.exercise_deleted),
-                    Toast.LENGTH_SHORT
-                ).show()
             }
 
             row.addView(deleteButton)
@@ -186,10 +262,16 @@ class ExerciseActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateExerciseProgressDisplay() {
-        val totalMinutes = exerciseManager.getAllExercises().sumOf { it.durationMinutes }
+    // Update exercise progress
+    private fun updateExerciseProgressDisplay(
+        records: List<ExerciseRecord>
+    ) {
+        val totalMinutes = records.sumOf { it.durationMinutes }
 
-        getSharedPreferences("hilife_prefs", MODE_PRIVATE).edit {
+        getSharedPreferences(
+            "hilife_prefs",
+            MODE_PRIVATE
+        ).edit {
             putInt("exercise_total_minutes", totalMinutes)
             putInt("exercise_target_minutes", dailyTargetMinutes)
         }
@@ -199,12 +281,16 @@ class ExerciseActivity : AppCompatActivity() {
         npHours.value = 0
         npMinutes.value = 30
         setTodayDate()
+
         editingId = null
         saveButton.text = getString(R.string.add_exercise)
     }
 
     companion object {
-        fun formatExerciseProgress(totalMinutes: Int, targetMinutes: Int = 30): String {
+        fun formatExerciseProgress(
+            totalMinutes: Int,
+            targetMinutes: Int = 30
+        ): String {
             return if (totalMinutes <= 0) {
                 "No Progress/$targetMinutes Minutes"
             } else {
