@@ -6,14 +6,23 @@
     android:orientation="vertical"
     android:padding="16dp">
 
+    <!-- Header -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="My Progress"
         android:textColor="#2E1065"
-        android:textSize="24sp"
+        android:textSize="28sp"
         android:textStyle="bold" />
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="See how far you have come"
+        android:textColor="#2E1065"
+        android:textSize="14sp" />
+
+    <!-- Loading / empty / error states -->
     <ProgressBar
         android:id="@+id/loadingBar"
         android:layout_width="wrap_content"
@@ -42,6 +51,7 @@
         android:textSize="16sp"
         android:visibility="gone" />
 
+    <!-- Main content -->
     <LinearLayout
         android:id="@+id/contentLayout"
         android:layout_width="match_parent"
@@ -55,14 +65,25 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_margin="4dp"
             android:background="@drawable/progress_panel_background"
+            android:elevation="4dp"
             android:orientation="vertical"
             android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Today's Summary"
+                android:textColor="#2E1065"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/todayText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:textColor="#2E1065"
                 android:textSize="16sp" />
 
@@ -94,13 +115,25 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Last 7 days card -->
+        <!-- Section heading -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Last 7 Days"
+            android:textColor="#2E1065"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <!-- 7-day list card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="12dp"
+            android:layout_margin="4dp"
+            android:layout_marginTop="8dp"
             android:layout_weight="1"
             android:background="@drawable/progress_panel_background"
+            android:elevation="4dp"
             android:orientation="vertical"
             android:padding="8dp">
 
@@ -112,4 +145,18 @@
                 android:dividerHeight="1dp" />
         </LinearLayout>
     </LinearLayout>
+
+    <!-- Back button -->
+    <Button
+        android:id="@+id/backButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/progress_button_background"
+        android:stateListAnimator="@null"
+        android:text="Back to Dashboard"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold" />
 </LinearLayout>

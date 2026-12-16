@@ -2,6 +2,7 @@ package com.example.hilife
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Button
 import android.widget.ArrayAdapter
 import android.widget.ListView
 import android.widget.ProgressBar
@@ -36,6 +37,8 @@ class ProgressActivity : AppCompatActivity() {
         weeklyText = findViewById(R.id.weeklyText)
         streakText = findViewById(R.id.streakText)
         dayList = findViewById(R.id.dayList)
+
+        findViewById<Button>(R.id.backButton).setOnClickListener { finish() }
 
         loadProgress()
     }
@@ -105,7 +108,7 @@ class ProgressActivity : AppCompatActivity() {
                 streakText.text = "Streak: ${state.streakDays} day(s)"
 
                 val rows = state.days.reversed().map {
-                    "${it.date}  |  Water ${it.waterPercent}%  |  Exercise ${it.exercisePercent}%  |  Overall ${it.overallPercent}%"
+                    "${it.date}\nWater ${it.waterPercent}%  •  Exercise ${it.exercisePercent}%  •  Overall ${it.overallPercent}%"
                 }
                 dayList.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, rows)
             }
