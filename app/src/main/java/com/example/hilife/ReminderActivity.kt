@@ -1,14 +1,13 @@
-
 package com.example.hilife
 
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.widget.Switch
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
@@ -39,14 +38,15 @@ class ReminderActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_reminder)
+        bindBottomBar(this, "reminder")
 
         reminderDao = ReminderDatabase.getDatabase(this).reminderDao()
 
         requestNotificationPermission()
 
-        val switchWater = findViewById<Switch>(R.id.switchWater)
-        val switchExercise = findViewById<Switch>(R.id.switchExercise)
-        val switchHabit = findViewById<Switch>(R.id.switchHabit)
+        val switchWater = findViewById<SwitchCompat>(R.id.switchWater)
+        val switchExercise = findViewById<SwitchCompat>(R.id.switchExercise)
+        val switchHabit = findViewById<SwitchCompat>(R.id.switchHabit)
 
         lifecycleScope.launch {
 
@@ -87,7 +87,7 @@ class ReminderActivity : AppCompatActivity() {
     }
 
     private fun setupReminderSwitch(
-        reminderSwitch: Switch,
+        reminderSwitch: SwitchCompat,
         reminderType: String,
         intervalHours: Long
     ) {

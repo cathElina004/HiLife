@@ -12,7 +12,7 @@
         android:id="@+id/tvReminderTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="HiLife Reminders"
+        android:text="@string/reminder_title"
         android:textColor="#2E1065"
         android:textSize="26sp"
         android:textStyle="bold"
@@ -24,7 +24,7 @@
         android:id="@+id/tvReminderSubtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Manage your daily wellness reminders"
+        android:text="@string/reminder_subtitle"
         android:textColor="#2E1065"
         android:textSize="14sp"
         android:layout_marginTop="8dp"
@@ -55,18 +55,18 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Manage Your Reminders"
+                android:text="@string/manage_your_reminders"
                 android:textColor="#2E1065"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="18dp" />
 
             <!-- Water Reminder -->
-            <Switch
+            <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/switchWater"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Water Reminder"
+                android:text="@string/reminder_water_title"
                 android:textColor="#2E1065"
                 android:textSize="16sp"
                 android:textStyle="bold"
@@ -76,18 +76,18 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Stay hydrated throughout the day."
+                android:text="@string/reminder_water_desc"
                 android:textColor="#777777"
                 android:textSize="13sp"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="18dp" />
 
             <!-- Exercise Reminder -->
-            <Switch
+            <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/switchExercise"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Exercise Reminder"
+                android:text="@string/reminder_exercise_title"
                 android:textColor="#2E1065"
                 android:textSize="16sp"
                 android:textStyle="bold"
@@ -97,18 +97,18 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Remember to stay active every day."
+                android:text="@string/reminder_exercise_desc"
                 android:textColor="#777777"
                 android:textSize="13sp"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="18dp" />
 
             <!-- Daily Habit Reminder -->
-            <Switch
+            <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/switchHabit"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Daily Habit Reminder"
+                android:text="@string/reminder_habit_title"
                 android:textColor="#2E1065"
                 android:textSize="16sp"
                 android:textStyle="bold"
@@ -118,7 +118,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Build healthy habits consistently."
+                android:text="@string/reminder_habit_desc"
                 android:textColor="#777777"
                 android:textSize="13sp"
                 android:layout_marginTop="4dp" />
@@ -126,5 +126,14 @@
         </LinearLayout>
 
     </com.google.android.material.card.MaterialCardView>
+
+    <include
+        android:id="@+id/bottomBarContainer"
+        layout="@layout/layout_bottom_bar"
+        android:layout_width="0dp"
+        android:layout_height="68dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

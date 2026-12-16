@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/hilife_light_lavender"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <!-- Header: Title + Close (x) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvJournalModalTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="My Journal"
+                android:textColor="@color/hilife_deep_purple"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnCloseJournalList"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Close journal"
+                android:scaleType="fitCenter"
+                android:src="@drawable/xbutton" />
+        </LinearLayout>
+
+        <!-- Mesej jika belum ada entri -->
+        <TextView
+            android:id="@+id/tvEmptyJournal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="No journal entries yet. Tap + New Journal to start."
+            android:textColor="@color/hilife_deep_purple"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <!-- Senarai Entri Jurnal -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvJournalEntries"
+            android:layout_width="match_parent"
+            android:layout_height="320dp"
+            android:layout_marginTop="14dp"
+            android:clipToPadding="false" />
+
+        <!-- Butang New Journal -->
+        <ImageButton
+            android:id="@+id/btnNewJournal"
+            android:layout_width="110dp"
+            android:layout_height="76dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="14dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="New Journal"
+            android:scaleType="fitCenter"
+            android:src="@drawable/newjournalbutton" />
+
+    </LinearLayout>
+</FrameLayout>

@@ -1,141 +1,156 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/hilife_light_lavender"
-    android:fillViewport="true"
-    android:padding="20dp">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:padding="20dp">
 
-        <!-- Header -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Exercise Tracker"
-            android:textColor="@color/hilife_deep_purple"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Stay active, stay healthy!"
-            android:textColor="@color/hilife_deep_purple"
-            android:textSize="14sp"
-            android:alpha="0.75"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="20dp" />
-
-        <!-- Exercise Input Card -->
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="3dp"
-            app:cardBackgroundColor="@android:color/white"
-            android:layout_marginBottom="20dp">
+            android:orientation="vertical">
 
-            <LinearLayout
+            <!-- Header -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Exercise Tracker"
+                android:textColor="@color/hilife_deep_purple"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Stay active, stay healthy!"
+                android:textColor="@color/hilife_deep_purple"
+                android:textSize="14sp"
+                android:alpha="0.75"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Exercise Input Card -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="18dp">
+                app:cardCornerRadius="18dp"
+                app:cardElevation="3dp"
+                app:cardBackgroundColor="@android:color/white"
+                android:layout_marginBottom="20dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Add Your Exercise"
-                    android:textColor="@color/hilife_deep_purple"
-                    android:textSize="19sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="16dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Exercise Type"
-                    android:textColor="@color/hilife_deep_purple"
-                    android:textStyle="bold" />
-
-                <Spinner
-                    android:id="@+id/spExerciseType"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginBottom="14dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Duration"
-                    android:textColor="@color/hilife_deep_purple"
-                    android:textStyle="bold" />
-
-                <EditText
-                    android:id="@+id/etDuration"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Enter duration in minutes"
-                    android:inputType="number"
-                    android:padding="12dp"
-                    android:layout_marginBottom="14dp" />
+                    android:orientation="vertical"
+                    android:padding="18dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Exercise Date"
-                    android:textColor="@color/hilife_deep_purple"
-                    android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Add Your Exercise"
+                        android:textColor="@color/hilife_deep_purple"
+                        android:textSize="19sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="16dp" />
 
-                <EditText
-                    android:id="@+id/etExerciseDate"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="YYYY-MM-DD"
-                    android:inputType="date"
-                    android:padding="12dp"
-                    android:layout_marginBottom="18dp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Exercise Type"
+                        android:textColor="@color/hilife_deep_purple"
+                        android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/btnSaveExercise"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:text="Add Exercise"
-                    android:textColor="@android:color/white"
-                    android:textStyle="bold"
-                    android:backgroundTint="@color/hilife_soft_purple" />
+                    <Spinner
+                        android:id="@+id/spExerciseType"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginBottom="14dp" />
 
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Duration"
+                        android:textColor="@color/hilife_deep_purple"
+                        android:textStyle="bold" />
 
-        <!-- Exercise Records -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Exercise Records"
-            android:textColor="@color/hilife_deep_purple"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="12dp" />
+                    <EditText
+                        android:id="@+id/etDuration"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Enter duration in minutes"
+                        android:inputType="number"
+                        android:padding="12dp"
+                        android:layout_marginBottom="14dp" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="2dp"
-            app:cardBackgroundColor="@android:color/white">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Exercise Date"
+                        android:textColor="@color/hilife_deep_purple"
+                        android:textStyle="bold" />
 
-            <LinearLayout
-                android:id="@+id/layoutExerciseRecords"
+                    <EditText
+                        android:id="@+id/etExerciseDate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="YYYY-MM-DD"
+                        android:inputType="date"
+                        android:padding="12dp"
+                        android:layout_marginBottom="18dp" />
+
+                    <Button
+                        android:id="@+id/btnSaveExercise"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:text="Add Exercise"
+                        android:textColor="@android:color/white"
+                        android:textStyle="bold"
+                        android:backgroundTint="@color/hilife_soft_purple" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Exercise Records -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Exercise Records"
+                android:textColor="@color/hilife_deep_purple"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="12dp" />
+
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp" />
+                app:cardCornerRadius="18dp"
+                app:cardElevation="2dp"
+                app:cardBackgroundColor="@android:color/white">
 
-        </com.google.android.material.card.MaterialCardView>
+                <LinearLayout
+                    android:id="@+id/layoutExerciseRecords"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="12dp" />
 
-    </LinearLayout>
-</ScrollView>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <include
+        android:id="@+id/bottomBarContainer"
+        layout="@layout/layout_bottom_bar"
+        android:layout_width="match_parent"
+        android:layout_height="68dp" />
+
+</LinearLayout>

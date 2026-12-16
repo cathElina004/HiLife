@@ -14,4 +14,15 @@
     <string name="nav_my_journal">My Journal</string>
     <string name="nav_setting">Setting</string>
     <string name="no_progress">No Progress</string>
+
+    <!-- Reminder Screen -->
+    <string name="reminder_title">HiLife Reminders</string>
+    <string name="reminder_subtitle">Manage your daily wellness reminders</string>
+    <string name="manage_your_reminders">Manage Your Reminders</string>
+    <string name="reminder_water_title">Water Reminder</string>
+    <string name="reminder_water_desc">Stay hydrated throughout the day.</string>
+    <string name="reminder_exercise_title">Exercise Reminder</string>
+    <string name="reminder_exercise_desc">Remember to stay active every day.</string>
+    <string name="reminder_habit_title">Daily Habit Reminder</string>
+    <string name="reminder_habit_desc">Build healthy habits consistently.</string>
 </resources>

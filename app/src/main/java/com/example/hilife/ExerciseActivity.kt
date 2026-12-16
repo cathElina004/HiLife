@@ -29,6 +29,8 @@ class ExerciseActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_exercise)
 
+        bindBottomBar(this, "exercise")
+
         spinner = findViewById(R.id.spExerciseType)
         duration = findViewById(R.id.etDuration)
         date = findViewById(R.id.etExerciseDate)

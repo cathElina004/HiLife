@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/hilife_light_lavender"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <!-- Baris Atas: Butang Tutup (x) di Kanan -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnCloseJournalEditor"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Close editor"
+                android:scaleType="fitCenter"
+                android:src="@drawable/xbutton" />
+        </LinearLayout>
+
+        <!-- Input Tajuk Jurnal -->
+        <EditText
+            android:id="@+id/etJournalTitle"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_metric_card"
+            android:hint="JOURNAL TITLE"
+            android:inputType="textCapWords"
+            android:paddingHorizontal="16dp"
+            android:textColor="@color/hilife_deep_purple"
+            android:textColorHint="@color/hilife_deep_purple"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- Input Isi Jurnal -->
+        <EditText
+            android:id="@+id/etJournalBody"
+            android:layout_width="match_parent"
+            android:layout_height="280dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_metric_card"
+            android:gravity="top|start"
+            android:hint="journal body"
+            android:inputType="textMultiLine|textCapSentences"
+            android:padding="16dp"
+            android:textColor="@color/hilife_deep_purple"
+            android:textColorHint="@color/hilife_deep_purple"
+            android:textSize="14sp" />
+
+        <!-- Baris Bawah: Bin (Kiri) & Save (Kanan) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnDeleteJournal"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Delete journal"
+                android:scaleType="fitCenter"
+                android:src="@drawable/binbutton" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/btnSaveJournal"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Save journal"
+                android:scaleType="fitCenter"
+                android:src="@drawable/savebutton" />
+        </LinearLayout>
+
+    </LinearLayout>
+</FrameLayout>

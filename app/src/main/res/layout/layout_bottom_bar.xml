@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/bottomBarContainer"
+    android:layout_width="match_parent"
+    android:layout_height="68dp"
+    android:background="@color/hilife_lavender"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp"
+    android:weightSum="3">
+
+    <ImageButton
+        android:id="@+id/btnNavHome"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/nav_home"
+        android:scaleType="fitCenter"
+        android:src="@drawable/homei" />
+
+    <ImageButton
+        android:id="@+id/btnNavJournal"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/nav_my_journal"
+        android:scaleType="fitCenter"
+        android:src="@drawable/myjournal" />
+
+    <ImageButton
+        android:id="@+id/btnNavSettings"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/nav_setting"
+        android:scaleType="fitCenter"
+        android:src="@drawable/settingi" />
+</LinearLayout>

@@ -5,18 +5,19 @@ import android.os.Bundle
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
 class DashboardActivity : AppCompatActivity() {
 
     private lateinit var dashboardManager: DashboardManager
+    private lateinit var journalManager: JournalManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         dashboardManager = DashboardManager()
+        journalManager = JournalManager(this)
 
         val tvWaterSummary = findViewById<TextView>(R.id.tvWaterSummary)
         val tvExerciseSummary = findViewById<TextView>(R.id.tvExerciseSummary)
@@ -47,29 +48,18 @@ class DashboardActivity : AppCompatActivity() {
         }
 
         findViewById<ImageButton>(R.id.btnNavHome).setOnClickListener {
-            showSectionToast("Home")
+            val intent = Intent(this, DashboardActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            startActivity(intent)
         }
 
         findViewById<ImageButton>(R.id.btnNavJournal).setOnClickListener {
-            showJournalOptionsDialog()
+            journalManager.showJournalListDialog()
         }
 
         findViewById<ImageButton>(R.id.btnNavSettings).setOnClickListener {
             showSectionToast("Setting")
         }
-    }
-
-    private fun showJournalOptionsDialog() {
-        val options = arrayOf("New Journal (+)", "Already Saved")
-        AlertDialog.Builder(this)
-            .setTitle("My Journal")
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> showSectionToast("New Journal (+)")
-                    1 -> showSectionToast("Already Saved Journals")
-                }
-            }
-            .show()
     }
 
     private fun showSectionToast(sectionName: String) {
