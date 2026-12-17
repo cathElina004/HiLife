@@ -2,6 +2,8 @@ package com.example.hilife
 
 import android.content.Context
 import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 data class ExerciseRecord(
     val id: Int,
@@ -12,17 +14,18 @@ data class ExerciseRecord(
 
 class ExerciseManager(context: Context) {
 
-    private val prefs = context.getSharedPreferences("hilife_exercise_records", Context.MODE_PRIVATE)
-    private val records = mutableListOf<ExerciseRecord>()
-    private var nextId = 1
+    private val dao = ExerciseDatabase
+        .getDatabase(context.applicationContext)
+        .exerciseDao()
+
+    private val prefs = context.getSharedPreferences(
+        "hilife_exercise_records",
+        Context.MODE_PRIVATE
+    )
 
     private val allowedTypes = listOf(
         "Walking", "Cycling", "Stretching"
     )
-
-    init {
-        loadRecords()
-    }
 
     private fun isValidExercise(
         type: String,
@@ -42,40 +45,44 @@ class ExerciseManager(context: Context) {
         }
     }
 
-    private fun loadRecords() {
-        records.clear()
+    // Migrate old SharedPreferences records once
+    suspend fun migrateLegacyDataOnce() {
+
+        if (prefs.getBoolean("room_migrated", false)) return
+
         val raw = prefs.getString("records_data", "") ?: ""
-        nextId = prefs.getInt("next_id", 1)
 
-        if (raw.isBlank()) return
+        if (raw.isNotBlank()) {
+            for (item in raw.split("||")) {
+                val parts = item.split("::")
 
-        for (item in raw.split("||")) {
-            val parts = item.split("::")
-            if (parts.size == 4) {
-                val id = parts[0].toIntOrNull() ?: continue
-                val type = parts[1]
-                val duration = parts[2].toIntOrNull() ?: continue
-                val date = parts[3]
-                records.add(ExerciseRecord(id, type, duration, date))
+                if (parts.size == 4) {
+                    val id = parts[0].toIntOrNull() ?: continue
+                    val type = parts[1]
+                    val duration = parts[2].toIntOrNull() ?: continue
+                    val date = parts[3]
+
+                    if (id > 0 && isValidExercise(type, duration, date)) {
+                        dao.insertExercise(
+                            ExerciseEntity(
+                                id = id,
+                                exerciseType = type,
+                                durationMinutes = duration,
+                                date = date
+                            )
+                        )
+                    }
+                }
             }
-        }
-    }
-
-    private fun saveRecords() {
-        val serialized = records.joinToString("||") { rec ->
-            val safeType = rec.exerciseType.replace("::", "").replace("||", "")
-            val safeDate = rec.date.replace("::", "").replace("||", "")
-            "${rec.id}::$safeType::${rec.durationMinutes}::$safeDate"
         }
 
         prefs.edit()
-            .putString("records_data", serialized)
-            .putInt("next_id", nextId)
+            .putBoolean("room_migrated", true)
             .apply()
     }
 
     // CREATE
-    fun addExercise(
+    suspend fun addExercise(
         type: String,
         duration: Int,
         date: String
@@ -85,57 +92,63 @@ class ExerciseManager(context: Context) {
             return false
         }
 
-        records.add(
-            ExerciseRecord(
-                nextId++,
-                type,
-                duration,
-                date.trim()
+        dao.insertExercise(
+            ExerciseEntity(
+                exerciseType = type,
+                durationMinutes = duration,
+                date = date.trim()
             )
         )
 
-        saveRecords()
         return true
     }
 
     // READ
-    fun getAllExercises(): List<ExerciseRecord> {
-        return records.toList()
+    fun getAllExercises(): Flow<List<ExerciseRecord>> {
+        return dao.getAllExercises().map { entities ->
+            entities.map { entity ->
+                ExerciseRecord(
+                    entity.id,
+                    entity.exerciseType,
+                    entity.durationMinutes,
+                    entity.date
+                )
+            }
+        }
     }
 
     // UPDATE
-    fun updateExercise(
+    suspend fun updateExercise(
         id: Int,
         type: String,
         duration: Int,
         date: String
     ): Boolean {
 
-        val index = records.indexOfFirst { it.id == id }
-
-        if (index == -1 ||
-            !isValidExercise(type, duration, date)
-        ) {
+        if (!isValidExercise(type, duration, date)) {
             return false
         }
 
-        records[index] = ExerciseRecord(
-            id,
-            type,
-            duration,
-            date.trim()
+        val existing = dao.getExerciseById(id) ?: return false
+
+        dao.updateExercise(
+            existing.copy(
+                exerciseType = type,
+                durationMinutes = duration,
+                date = date.trim()
+            )
         )
 
-        saveRecords()
         return true
     }
 
     // DELETE
-    fun deleteExercise(id: Int): Boolean {
-        val removed = records.removeAll { it.id == id }
-        if (removed) {
-            saveRecords()
-        }
-        return removed
+    suspend fun deleteExercise(id: Int): Boolean {
+
+        val existing = dao.getExerciseById(id) ?: return false
+
+        dao.deleteExercise(existing)
+
+        return true
     }
 }
