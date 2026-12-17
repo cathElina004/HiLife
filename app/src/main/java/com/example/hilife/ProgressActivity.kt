@@ -21,21 +21,31 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.toColorInt
-import androidx.lifecycle.lifecycleScope
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import com.google.firebase.Timestamp
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.QuerySnapshot
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.TextStyle
+import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 @SuppressLint("SetTextI18n")
 class ProgressActivity : AppCompatActivity() {
 
     private val calculator = ProgressCalculator()
     private lateinit var exerciseManager: ExerciseManager
+    private val db: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
 
     // HiLife palette
     private val deepPurple = "#2E1065".toColorInt()
@@ -111,7 +121,6 @@ class ProgressActivity : AppCompatActivity() {
         pillWater.setOnClickListener { selectMetric(METRIC_WATER) }
         pillExercise.setOnClickListener { selectMetric(METRIC_EXERCISE) }
         pillOverall.setOnClickListener { selectMetric(METRIC_OVERALL) }
-
     }
 
     override fun onResume() {
@@ -124,9 +133,9 @@ class ProgressActivity : AppCompatActivity() {
         render(ProgressState.Loading)
         lifecycleScope.launch {
             try {
-                // ExerciseManager now returns a Flow (Room), so take the latest list once
                 val records = exerciseManager.getAllExercises().first()
-                val (water, exercise) = loadTotals(records)
+                val exercise = loadExerciseTotals(records)
+                val water = loadWaterTotalsFromFirestore()
                 val state = calculator.buildState(LocalDate.now(), water, exercise)
                 render(state)
             } catch (e: CancellationException) {
@@ -138,19 +147,56 @@ class ProgressActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Reads the real records and adds up each day's totals.
-     * Exercise: sum of durationMinutes per date (Walking, Cycling and Stretching all count).
-     * Water: TODO (Member 4) read Member 2's water records once WaterTrackerManager is pushed.
-     */
-    private fun loadTotals(records: List<ExerciseRecord>): Pair<Map<LocalDate, Int>, Map<LocalDate, Int>> {
-        val exercise: Map<LocalDate, Int> = records
+    private fun loadExerciseTotals(records: List<ExerciseRecord>): Map<LocalDate, Int> {
+        return records
             .groupBy { LocalDate.parse(it.date) }
             .mapValues { entry -> entry.value.sumOf { it.durationMinutes } }
+    }
 
-        val water: Map<LocalDate, Int> = emptyMap() // no water tracker yet
+    private suspend fun fetchWaterSnapshot(): QuerySnapshot =
+        suspendCancellableCoroutine { continuation ->
+            val tz = TimeZone.getTimeZone("Asia/Kuala_Lumpur")
 
-        return Pair(water, exercise)
+            val startCal = Calendar.getInstance(tz).apply {
+                add(Calendar.DAY_OF_YEAR, -6)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+
+            val endCal = Calendar.getInstance(tz).apply {
+                add(Calendar.DAY_OF_YEAR, 1)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+
+            db.collection("water_records")
+                .whereGreaterThanOrEqualTo("time", Timestamp(startCal.time))
+                .whereLessThan("time", Timestamp(endCal.time))
+                .get()
+                .addOnSuccessListener { snapshot ->
+                    if (continuation.isActive) continuation.resume(snapshot)
+                }
+                .addOnFailureListener { e ->
+                    if (continuation.isActive) continuation.resumeWithException(e)
+                }
+        }
+
+    private suspend fun loadWaterTotalsFromFirestore(): Map<LocalDate, Int> {
+        val zone = ZoneId.of("Asia/Kuala_Lumpur")
+        val snapshot = fetchWaterSnapshot()
+        val totals = mutableMapOf<LocalDate, Int>()
+
+        for (doc in snapshot.documents) {
+            val amount = doc.getLong("amount")?.toInt() ?: continue
+            val ts = doc.getTimestamp("time") ?: continue
+            val date = ts.toDate().toInstant().atZone(zone).toLocalDate()
+            totals[date] = (totals[date] ?: 0) + amount
+        }
+        return totals
     }
 
     private fun render(state: ProgressState) {
