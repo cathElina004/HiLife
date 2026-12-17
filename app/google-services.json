@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "27573773516",
+    "project_id": "hilife-2d06c",
+    "storage_bucket": "hilife-2d06c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:27573773516:android:3a622cc8b2952bc7610e69",
+        "android_client_info": {
+          "package_name": "com.example.hilife"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvdUbEY8O3B_q_x0jT4h_Z_yrGk3ojySc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

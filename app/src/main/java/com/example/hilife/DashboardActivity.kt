@@ -32,7 +32,8 @@ class DashboardActivity : AppCompatActivity() {
         refreshExerciseSummary()
 
         findViewById<ImageButton>(R.id.btnWaterTracker).setOnClickListener {
-            showSectionToast("Water Tracker")
+            val intent = Intent(this, WaterTrackerActivity::class.java)
+            startActivity(intent)
         }
 
         findViewById<ImageButton>(R.id.btnExerciseTracker).setOnClickListener {
