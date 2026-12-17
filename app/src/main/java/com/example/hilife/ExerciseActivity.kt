@@ -12,9 +12,9 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import androidx.core.content.edit
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -22,6 +22,8 @@ import java.util.Locale
 class ExerciseActivity : AppCompatActivity() {
 
     private lateinit var exerciseManager: ExerciseManager
+    private lateinit var firestoreManager: ExerciseFirestoreManager
+
     private val dailyTargetMinutes = 30
     private var editingId: Int? = null
 
@@ -43,6 +45,8 @@ class ExerciseActivity : AppCompatActivity() {
         setContentView(R.layout.activity_exercise)
 
         exerciseManager = ExerciseManager(this)
+        firestoreManager = ExerciseFirestoreManager()
+
         bindBottomBar(this, "exercise")
 
         spinner = findViewById(R.id.spExerciseType)
@@ -94,18 +98,78 @@ class ExerciseActivity : AppCompatActivity() {
         date.setText(today)
     }
 
-    // Observe Room database records
+    // READ: Observe Room records
+
+    // READ: Load Firestore data and observe Room records
     private fun observeExercises() {
         lifecycleScope.launch {
             try {
+                // Migrate old records first
                 exerciseManager.migrateLegacyDataOnce()
 
+                // READ from Firestore
+                firestoreManager.getAllExercises()
+                    .addOnSuccessListener { snapshot ->
+                        android.util.Log.d(
+                            "ExerciseFirestore",
+                            "Firestore READ SUCCESS: ${snapshot.size()} records found"
+                        )
+                        lifecycleScope.launch {
+                            for (document in snapshot.documents) {
+
+                                val id = document.getLong("id")?.toInt()
+                                    ?: document.id.toIntOrNull()
+                                    ?: continue
+
+                                val type = document.getString("exerciseType")
+                                    ?: continue
+
+                                val duration = document.getLong("durationMinutes")?.toInt()
+                                    ?: continue
+
+                                val recordDate = document.getString("date")
+                                    ?: continue
+
+                                val remoteRecord = ExerciseRecord(
+                                    id = id,
+                                    exerciseType = type,
+                                    durationMinutes = duration,
+                                    date = recordDate
+                                )
+
+                                // Save Firestore record into Room
+                                exerciseManager.saveRemoteExercise(remoteRecord)
+                            }
+                        }
+                    }
+                    .addOnFailureListener { error ->
+                        android.util.Log.e(
+                            "ExerciseFirestore",
+                            "Failed to read exercises: ${error.message}",
+                            error
+                        )
+
+                        Toast.makeText(
+                            this@ExerciseActivity,
+                            "Unable to load cloud exercise records",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+
+                // Continue observing Room
                 exerciseManager.getAllExercises().collect { records ->
                     currentRecords = records
                     displayRecords(records)
                     updateExerciseProgressDisplay(records)
                 }
+
             } catch (e: Exception) {
+                android.util.Log.e(
+                    "ExerciseActivity",
+                    "Unable to load exercise records",
+                    e
+                )
+
                 Toast.makeText(
                     this@ExerciseActivity,
                     "Unable to load exercise records",
@@ -115,11 +179,14 @@ class ExerciseActivity : AppCompatActivity() {
         }
     }
 
+
     // CREATE and UPDATE
     private fun saveExercise() {
         val selectedType = spinner.selectedItem.toString()
+
         val totalMinutes =
             (npHours.value * 60) + npMinutes.value
+
         val selectedDate = date.text.toString().trim()
 
         if (totalMinutes <= 0) {
@@ -133,42 +200,98 @@ class ExerciseActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                val success = if (editingId == null) {
-                    exerciseManager.addExercise(
-                        selectedType,
-                        totalMinutes,
-                        selectedDate
-                    )
-                } else {
-                    exerciseManager.updateExercise(
-                        editingId!!,
-                        selectedType,
-                        totalMinutes,
-                        selectedDate
-                    )
-                }
+                val currentEditingId = editingId
 
-                if (success) {
-                    val message = if (editingId == null) {
-                        "Exercise added successfully"
+                if (currentEditingId == null) {
+
+                    // Save to Room first
+                    val savedRecord =
+                        exerciseManager.addExerciseAndGetRecord(
+                            selectedType,
+                            totalMinutes,
+                            selectedDate
+                        )
+
+                    if (savedRecord != null) {
+
+                        // Sync new record to Firestore
+                        firestoreManager.addExercise(savedRecord)
+                            .addOnFailureListener { e ->
+                                android.util.Log.e(
+                                    "ExerciseFirestore",
+                                    "Firebase sync failed: ${e.message}",
+                                    e
+                                )
+
+                                Toast.makeText(
+                                    this@ExerciseActivity,
+                                    "Firebase error: ${e.message}",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+
+                        Toast.makeText(
+                            this@ExerciseActivity,
+                            "Exercise added successfully",
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                        clearForm()
+
                     } else {
-                        "Exercise updated successfully"
+                        Toast.makeText(
+                            this@ExerciseActivity,
+                            "Please check your exercise details and date",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
 
-                    Toast.makeText(
-                        this@ExerciseActivity,
-                        message,
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    clearForm()
                 } else {
-                    Toast.makeText(
-                        this@ExerciseActivity,
-                        "Please check your exercise details and date",
-                        Toast.LENGTH_SHORT
-                    ).show()
+
+                    // Update Room first
+                    val success = exerciseManager.updateExercise(
+                        currentEditingId,
+                        selectedType,
+                        totalMinutes,
+                        selectedDate
+                    )
+
+                    if (success) {
+
+                        val updatedRecord = ExerciseRecord(
+                            id = currentEditingId,
+                            exerciseType = selectedType,
+                            durationMinutes = totalMinutes,
+                            date = selectedDate
+                        )
+
+                        // Sync updated record to Firestore
+                        firestoreManager.updateExercise(updatedRecord)
+                            .addOnFailureListener {
+                                Toast.makeText(
+                                    this@ExerciseActivity,
+                                    "Updated locally, but Firebase sync failed",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+
+                        Toast.makeText(
+                            this@ExerciseActivity,
+                            "Exercise updated successfully",
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                        clearForm()
+
+                    } else {
+                        Toast.makeText(
+                            this@ExerciseActivity,
+                            "Unable to update exercise",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
+
             } catch (e: Exception) {
                 Toast.makeText(
                     this@ExerciseActivity,
@@ -207,8 +330,10 @@ class ExerciseActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 1f
             )
+
             row.addView(textView, textParams)
 
+            // EDIT button
             val editButton = Button(this)
             editButton.text = getString(R.string.edit_button)
 
@@ -219,8 +344,11 @@ class ExerciseActivity : AppCompatActivity() {
                     exerciseTypes.indexOf(exerciseType).coerceAtLeast(0)
                 )
 
-                npHours.value = (durationMinutes / 60).coerceIn(0, 23)
-                npMinutes.value = (durationMinutes % 60).coerceIn(0, 59)
+                npHours.value =
+                    (durationMinutes / 60).coerceIn(0, 23)
+
+                npMinutes.value =
+                    (durationMinutes % 60).coerceIn(0, 59)
 
                 date.setText(recordDate)
                 saveButton.text = getString(R.string.update_exercise)
@@ -228,15 +356,26 @@ class ExerciseActivity : AppCompatActivity() {
 
             row.addView(editButton)
 
+            // DELETE button
             val deleteButton = Button(this)
             deleteButton.text = "Delete"
 
             deleteButton.setOnClickListener {
                 lifecycleScope.launch {
                     try {
-                        val deleted = exerciseManager.deleteExercise(id)
+                        val deleted =
+                        exerciseManager.deleteExercise(id)
 
                         if (deleted) {
+                            firestoreManager.deleteExercise(id)
+                                .addOnFailureListener {
+                                    Toast.makeText(
+                                        this@ExerciseActivity,
+                                        "Deleted locally, but Firebase delete failed",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+
                             if (editingId == id) {
                                 clearForm()
                             }
@@ -247,6 +386,7 @@ class ExerciseActivity : AppCompatActivity() {
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
+
                     } catch (e: Exception) {
                         Toast.makeText(
                             this@ExerciseActivity,
@@ -266,7 +406,9 @@ class ExerciseActivity : AppCompatActivity() {
     private fun updateExerciseProgressDisplay(
         records: List<ExerciseRecord>
     ) {
-        val totalMinutes = records.sumOf { it.durationMinutes }
+        val totalMinutes = records.sumOf {
+            it.durationMinutes
+        }
 
         getSharedPreferences(
             "hilife_prefs",
@@ -277,9 +419,11 @@ class ExerciseActivity : AppCompatActivity() {
         }
     }
 
+    // Clear form
     private fun clearForm() {
         npHours.value = 0
         npMinutes.value = 30
+
         setTodayDate()
 
         editingId = null

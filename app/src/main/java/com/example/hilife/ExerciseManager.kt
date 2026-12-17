@@ -103,6 +103,47 @@ class ExerciseManager(context: Context) {
         return true
     }
 
+    suspend fun addExerciseAndGetRecord(
+        type: String,
+        duration: Int,
+        date: String
+    ): ExerciseRecord? {
+
+        if (!isValidExercise(type, duration, date)) {
+            return null
+        }
+
+        val newId = dao.insertExercise(
+            ExerciseEntity(
+                exerciseType = type,
+                durationMinutes = duration,
+                date = date.trim()
+            )
+        ).toInt()
+
+        val savedExercise = dao.getExerciseById(newId)
+            ?: return null
+
+        return ExerciseRecord(
+            id = savedExercise.id,
+            exerciseType = savedExercise.exerciseType,
+            durationMinutes = savedExercise.durationMinutes,
+            date = savedExercise.date
+        )
+    }
+    // SAVE REMOTE FIRESTORE DATA INTO ROOM
+    suspend fun saveRemoteExercise(record: ExerciseRecord) {
+        dao.insertOrReplaceExercise(
+            ExerciseEntity(
+                id = record.id,
+                exerciseType = record.exerciseType,
+                durationMinutes = record.durationMinutes,
+                date = record.date
+            )
+        )
+    }
+
+
     // READ
     fun getAllExercises(): Flow<List<ExerciseRecord>> {
         return dao.getAllExercises().map { entities ->
