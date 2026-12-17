@@ -21,21 +21,33 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.toColorInt
-import androidx.lifecycle.lifecycleScope
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import com.google.firebase.Timestamp
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.QuerySnapshot
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.TextStyle
+import java.time.temporal.TemporalAdjusters
+import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 @SuppressLint("SetTextI18n")
 class ProgressActivity : AppCompatActivity() {
 
     private val calculator = ProgressCalculator()
     private lateinit var exerciseManager: ExerciseManager
+    private val db: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
 
     // HiLife palette
     private val deepPurple = "#2E1065".toColorInt()
@@ -101,7 +113,7 @@ class ProgressActivity : AppCompatActivity() {
             startActivity(intent)
             finish()
         }
-        // Same behaviour as the Dashboard's bottom bar
+        // Same behavior as the Dashboard's bottom bar
         findViewById<View>(R.id.btnNavJournal).setOnClickListener {
             JournalManager(this).showJournalListDialog()
         }
@@ -111,7 +123,6 @@ class ProgressActivity : AppCompatActivity() {
         pillWater.setOnClickListener { selectMetric(METRIC_WATER) }
         pillExercise.setOnClickListener { selectMetric(METRIC_EXERCISE) }
         pillOverall.setOnClickListener { selectMetric(METRIC_OVERALL) }
-
     }
 
     override fun onResume() {
@@ -124,9 +135,9 @@ class ProgressActivity : AppCompatActivity() {
         render(ProgressState.Loading)
         lifecycleScope.launch {
             try {
-                // ExerciseManager now returns a Flow (Room), so take the latest list once
                 val records = exerciseManager.getAllExercises().first()
-                val (water, exercise) = loadTotals(records)
+                val exercise = loadExerciseTotals(records)
+                val water = loadWaterTotalsFromFirestore()
                 val state = calculator.buildState(LocalDate.now(), water, exercise)
                 render(state)
             } catch (e: CancellationException) {
@@ -138,19 +149,53 @@ class ProgressActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Reads the real records and adds up each day's totals.
-     * Exercise: sum of durationMinutes per date (Walking, Cycling and Stretching all count).
-     * Water: TODO (Member 4) read Member 2's water records once WaterTrackerManager is pushed.
-     */
-    private fun loadTotals(records: List<ExerciseRecord>): Pair<Map<LocalDate, Int>, Map<LocalDate, Int>> {
-        val exercise: Map<LocalDate, Int> = records
+    private fun loadExerciseTotals(records: List<ExerciseRecord>): Map<LocalDate, Int> {
+        return records
             .groupBy { LocalDate.parse(it.date) }
             .mapValues { entry -> entry.value.sumOf { it.durationMinutes } }
+    }
 
-        val water: Map<LocalDate, Int> = emptyMap() // no water tracker yet
+    private suspend fun fetchWaterSnapshot(): QuerySnapshot =
+        suspendCancellableCoroutine { continuation ->
+            val tz = TimeZone.getTimeZone("Asia/Kuala_Lumpur")
 
-        return Pair(water, exercise)
+            val startCal = Calendar.getInstance(tz).apply {
+                firstDayOfWeek = Calendar.MONDAY
+                set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+
+            val endCal = (startCal.clone() as Calendar).apply {
+                add(Calendar.DAY_OF_YEAR, 7)
+            }
+
+            db.collection("water_records")
+                .whereGreaterThanOrEqualTo("time", Timestamp(startCal.time))
+                .whereLessThan("time", Timestamp(endCal.time))
+                .get()
+                .addOnSuccessListener { snapshot ->
+                    if (continuation.isActive) continuation.resume(snapshot)
+                }
+                .addOnFailureListener { e ->
+                    if (continuation.isActive) continuation.resumeWithException(e)
+                }
+        }
+
+    private suspend fun loadWaterTotalsFromFirestore(): Map<LocalDate, Int> {
+        val zone = ZoneId.of("Asia/Kuala_Lumpur")
+        val snapshot = fetchWaterSnapshot()
+        val totals = mutableMapOf<LocalDate, Int>()
+
+        for (doc in snapshot.documents) {
+            val amount = doc.getLong("amount")?.toInt() ?: continue
+            val ts = doc.getTimestamp("time") ?: continue
+            val date = ts.toDate().toInstant().atZone(zone).toLocalDate()
+            totals[date] = (totals[date] ?: 0) + amount
+        }
+        return totals
     }
 
     private fun render(state: ProgressState) {
@@ -171,7 +216,19 @@ class ProgressActivity : AppCompatActivity() {
 
             is ProgressState.Success -> {
                 contentLayout.visibility = View.VISIBLE
-                days = state.days
+                val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                val weekDates = (0L..6L).map { monday.plusDays(it) }
+                val byDate = state.days.associateBy { it.date }
+                days = weekDates.map { date ->
+                    byDate[date] ?: DailyProgress(
+                        date = date,
+                        waterMl = 0,
+                        exerciseMinutes = 0,
+                        waterPercent = 0,
+                        exercisePercent = 0,
+                        overallPercent = 0
+                    )
+                }
                 weeklyText.text = "${state.weeklyAveragePercent}%"
                 streakText.text = "${state.streakDays} day(s)"
                 buildWeekRow()
@@ -180,11 +237,12 @@ class ProgressActivity : AppCompatActivity() {
         }
     }
 
-    /** Row of 7 circles: tick = overall progress of 50% or more that day. */
+    /** Row of 7 circles (Mon–Sun): tick = overall progress of 50% or more that day. */
     private fun buildWeekRow() {
         weekRow.removeAllViews()
-        days.forEachIndexed { index, day ->
-            val isToday = index == days.lastIndex
+        val today = LocalDate.now()
+        days.forEach { day ->
+            val isToday = day.date == today
             val met = day.overallPercent >= 50
 
             val column = LinearLayout(this).apply {
