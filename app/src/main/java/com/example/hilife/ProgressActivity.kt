@@ -2,6 +2,7 @@ package com.example.hilife
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -17,19 +18,18 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.toColorInt
+import androidx.lifecycle.lifecycleScope
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
-import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-
-private data class DailyTotals(
-    val water: Map<LocalDate, Int>,
-    val exercise: Map<LocalDate, Int>
-)
 
 @SuppressLint("SetTextI18n")
 class ProgressActivity : AppCompatActivity() {
@@ -37,6 +37,7 @@ class ProgressActivity : AppCompatActivity() {
     private val calculator = ProgressCalculator()
     private lateinit var exerciseManager: ExerciseManager
 
+    // HiLife palette
     private val deepPurple = "#2E1065".toColorInt()
     private val primaryPurple = "#7C3AED".toColorInt()
     private val softPurple = "#A78BFA".toColorInt()
@@ -62,6 +63,17 @@ class ProgressActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_progress)
 
+        // Keep the page below the status bar, and let the lavender bottom bar reach the very bottom
+        val pageContent = findViewById<View>(R.id.pageContent)
+        val navWrapper = findViewById<View>(R.id.navWrapper)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.rootLayout)) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            pageContent.setPadding(dp(16), bars.top + dp(16), dp(16), dp(16))
+            navWrapper.setPadding(0, 0, 0, maxOf(bars.bottom, dp(NAV_EXTRA_BOTTOM_DP)))
+            insets
+        }
+
+        // ExerciseManager now needs a Context (Member 3 updated it)
         exerciseManager = ExerciseManager(this)
 
         loadingBar = findViewById(R.id.loadingBar)
@@ -77,8 +89,25 @@ class ProgressActivity : AppCompatActivity() {
         weeklyText = findViewById(R.id.weeklyText)
         streakText = findViewById(R.id.streakText)
 
+        // Backgrounds set in code, so no extra drawable files are needed
         weeklyCard.background = roundBg("#E9D5FF".toColorInt(), 24)
-        findViewById<View>(R.id.backButton).setOnClickListener { finish() }
+        val backButton = findViewById<View>(R.id.backButton)
+        backButton.setOnClickListener { finish() }
+
+        // Bottom bar navigation
+        findViewById<View>(R.id.btnNavHome).setOnClickListener {
+            val intent = Intent(this, DashboardActivity::class.java)
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            startActivity(intent)
+            finish()
+        }
+        // Same behaviour as the Dashboard's bottom bar
+        findViewById<View>(R.id.btnNavJournal).setOnClickListener {
+            JournalManager(this).showJournalListDialog()
+        }
+        findViewById<View>(R.id.btnNavSettings).setOnClickListener {
+            Toast.makeText(this, "Opening Setting", Toast.LENGTH_SHORT).show()
+        }
         pillWater.setOnClickListener { selectMetric(METRIC_WATER) }
         pillExercise.setOnClickListener { selectMetric(METRIC_EXERCISE) }
         pillOverall.setOnClickListener { selectMetric(METRIC_OVERALL) }
@@ -87,56 +116,41 @@ class ProgressActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (::loadingBar.isInitialized) {
-            loadProgress()
-        }
+        // Refresh when coming back from the Water / Exercise screens
+        loadProgress()
     }
+
     private fun loadProgress() {
+        render(ProgressState.Loading)
         lifecycleScope.launch {
-            render(ProgressState.Loading)
-
             try {
-                exerciseManager.migrateLegacyDataOnce()
-
-                val totals = loadTotals()
-                val state = calculator.buildState(
-                    LocalDate.now(),
-                    totals.water,
-                    totals.exercise
-                )
-
+                // ExerciseManager now returns a Flow (Room), so take the latest list once
+                val records = exerciseManager.getAllExercises().first()
+                val (water, exercise) = loadTotals(records)
+                val state = calculator.buildState(LocalDate.now(), water, exercise)
                 render(state)
-
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e("ProgressActivity", "Failed to load progress", e)
-                render(
-                    ProgressState.Error(
-                        "Could not load your progress. Please try again."
-                    )
-                )
+                render(ProgressState.Error("Could not load your progress. Please try again."))
             }
         }
     }
 
-    private suspend fun loadTotals(): DailyTotals {
+    /**
+     * Reads the real records and adds up each day's totals.
+     * Exercise: sum of durationMinutes per date (Walking, Cycling and Stretching all count).
+     * Water: TODO (Member 4) read Member 2's water records once WaterTrackerManager is pushed.
+     */
+    private fun loadTotals(records: List<ExerciseRecord>): Pair<Map<LocalDate, Int>, Map<LocalDate, Int>> {
+        val exercise: Map<LocalDate, Int> = records
+            .groupBy { LocalDate.parse(it.date) }
+            .mapValues { entry -> entry.value.sumOf { it.durationMinutes } }
 
-        val exerciseRecords = exerciseManager
-            .getAllExercises()
-            .first()
+        val water: Map<LocalDate, Int> = emptyMap() // no water tracker yet
 
-        val exerciseTotals: Map<LocalDate, Int> =
-            exerciseRecords
-                .groupBy { LocalDate.parse(it.date) }
-                .mapValues { entry ->
-                    entry.value.sumOf { it.durationMinutes }
-                }
-
-        val waterTotals: Map<LocalDate, Int> = emptyMap()
-
-        return DailyTotals(
-            water = waterTotals,
-            exercise = exerciseTotals
-        )
+        return Pair(water, exercise)
     }
 
     private fun render(state: ProgressState) {
@@ -147,11 +161,14 @@ class ProgressActivity : AppCompatActivity() {
 
         when (state) {
             ProgressState.Loading -> loadingBar.visibility = View.VISIBLE
+
             ProgressState.Empty -> emptyText.visibility = View.VISIBLE
+
             is ProgressState.Error -> {
                 errorText.text = state.message
                 errorText.visibility = View.VISIBLE
             }
+
             is ProgressState.Success -> {
                 contentLayout.visibility = View.VISIBLE
                 days = state.days
@@ -163,6 +180,7 @@ class ProgressActivity : AppCompatActivity() {
         }
     }
 
+    /** Row of 7 circles: tick = overall progress of 50% or more that day. */
     private fun buildWeekRow() {
         weekRow.removeAllViews()
         days.forEachIndexed { index, day ->
@@ -211,6 +229,7 @@ class ProgressActivity : AppCompatActivity() {
         }
     }
 
+    /** Water / Exercise / Overall switch above the chart. */
     private fun selectMetric(metric: Int) {
         selectedMetric = metric
         stylePill(pillWater, metric == METRIC_WATER)
@@ -255,12 +274,15 @@ class ProgressActivity : AppCompatActivity() {
     }
 
     companion object {
+        // Extra space under the bottom bar: 0 = same look as the Dashboard, 16 = icons lifted above the gesture line
+        private const val NAV_EXTRA_BOTTOM_DP = 0
         private const val METRIC_WATER = 0
         private const val METRIC_EXERCISE = 1
         private const val METRIC_OVERALL = 2
     }
 }
 
+/** Simple bar chart (0-100%) drawn with Canvas, so no extra library is needed. */
 class ProgressBarChartView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -296,6 +318,7 @@ class ProgressBarChartView @JvmOverloads constructor(
     private fun sp(value: Float): Float =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
 
+    /** Each pair = (label under the bar, value from 0 to 100). */
     fun setData(newData: List<Pair<String, Int>>) {
         data = newData
         invalidate()
@@ -310,6 +333,7 @@ class ProgressBarChartView @JvmOverloads constructor(
         val bottom = height - 24f * density
         val chartHeight = bottom - top
 
+        // Grid lines and the 0-100 axis labels
         for (v in listOf(0, 25, 50, 75, 100)) {
             val y = bottom - chartHeight * v / 100f
             canvas.drawLine(left, y, right, y, gridPaint)
@@ -325,9 +349,11 @@ class ProgressBarChartView @JvmOverloads constructor(
         data.forEachIndexed { i, (label, value) ->
             val cx = left + slot * (i + 0.5f)
 
+            // Light track behind each bar
             rect.set(cx - barWidth / 2, top, cx + barWidth / 2, bottom)
             canvas.drawRoundRect(rect, radius, radius, trackPaint)
 
+            // The value bar
             val barHeight = chartHeight * value.coerceIn(0, 100) / 100f
             if (barHeight > 0f) {
                 rect.set(cx - barWidth / 2, bottom - barHeight, cx + barWidth / 2, bottom)

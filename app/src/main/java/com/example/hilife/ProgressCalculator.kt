@@ -69,13 +69,10 @@ class ProgressCalculator(private val goals: ProgressGoals = ProgressGoals()) {
         if (days.isEmpty()) 0 else days.sumOf { it.overallPercent } / days.size
 
     /** Consecutive days (ending at the latest day) where overall progress is at least [minPercent]. */
-    fun currentStreak(days: List<DailyProgress>, minPercent: Int = 50): Int {
-        var streak = 0
-        for (day in days.sortedByDescending { it.date }) {
-            if (day.overallPercent >= minPercent) streak++ else break
-        }
-        return streak
-    }
+    fun currentStreak(days: List<DailyProgress>, minPercent: Int = 50): Int =
+        days.sortedByDescending { it.date }
+            .takeWhile { it.overallPercent >= minPercent }
+            .size
 
     /** Convenience: turns raw totals into a ProgressState for the UI. */
     fun buildState(
