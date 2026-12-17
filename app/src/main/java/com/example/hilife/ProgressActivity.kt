@@ -27,9 +27,11 @@ import androidx.lifecycle.lifecycleScope
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.QuerySnapshot
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle
+import java.time.temporal.TemporalAdjusters
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -111,7 +113,7 @@ class ProgressActivity : AppCompatActivity() {
             startActivity(intent)
             finish()
         }
-        // Same behaviour as the Dashboard's bottom bar
+        // Same behavior as the Dashboard's bottom bar
         findViewById<View>(R.id.btnNavJournal).setOnClickListener {
             JournalManager(this).showJournalListDialog()
         }
@@ -158,19 +160,16 @@ class ProgressActivity : AppCompatActivity() {
             val tz = TimeZone.getTimeZone("Asia/Kuala_Lumpur")
 
             val startCal = Calendar.getInstance(tz).apply {
-                add(Calendar.DAY_OF_YEAR, -6)
+                firstDayOfWeek = Calendar.MONDAY
+                set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
                 set(Calendar.HOUR_OF_DAY, 0)
                 set(Calendar.MINUTE, 0)
                 set(Calendar.SECOND, 0)
                 set(Calendar.MILLISECOND, 0)
             }
 
-            val endCal = Calendar.getInstance(tz).apply {
-                add(Calendar.DAY_OF_YEAR, 1)
-                set(Calendar.HOUR_OF_DAY, 0)
-                set(Calendar.MINUTE, 0)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
+            val endCal = (startCal.clone() as Calendar).apply {
+                add(Calendar.DAY_OF_YEAR, 7)
             }
 
             db.collection("water_records")
@@ -217,7 +216,19 @@ class ProgressActivity : AppCompatActivity() {
 
             is ProgressState.Success -> {
                 contentLayout.visibility = View.VISIBLE
-                days = state.days
+                val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                val weekDates = (0L..6L).map { monday.plusDays(it) }
+                val byDate = state.days.associateBy { it.date }
+                days = weekDates.map { date ->
+                    byDate[date] ?: DailyProgress(
+                        date = date,
+                        waterMl = 0,
+                        exerciseMinutes = 0,
+                        waterPercent = 0,
+                        exercisePercent = 0,
+                        overallPercent = 0
+                    )
+                }
                 weeklyText.text = "${state.weeklyAveragePercent}%"
                 streakText.text = "${state.streakDays} day(s)"
                 buildWeekRow()
@@ -226,11 +237,12 @@ class ProgressActivity : AppCompatActivity() {
         }
     }
 
-    /** Row of 7 circles: tick = overall progress of 50% or more that day. */
+    /** Row of 7 circles (Mon–Sun): tick = overall progress of 50% or more that day. */
     private fun buildWeekRow() {
         weekRow.removeAllViews()
-        days.forEachIndexed { index, day ->
-            val isToday = index == days.lastIndex
+        val today = LocalDate.now()
+        days.forEach { day ->
+            val isToday = day.date == today
             val met = day.overallPercent >= 50
 
             val column = LinearLayout(this).apply {
